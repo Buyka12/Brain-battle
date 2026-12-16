@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Battle</title>
+<style>
+body {
+  margin:0;
+  background:#101426;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:20px;
+}
+.box {
+  max-width:500px;
+  margin:30px auto;
+  background:#202943;
+  padding:25px;
+  border-radius:20px;
+}
+h1 {color:#a78bfa}
+button,select,input {
+  padding:13px;
+  margin:7px;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+}
+button {
+  background:#8057ef;
+  color:white;
+  cursor:pointer;
+}
+.option {
+  display:block;
+  width:90%;
+  margin:10px auto;
+}
+#question {font-size:22px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>⚔️ BRAIN BATTLE</h1>
+<p>Монгол оюуны тулаан</p>
+
+<div id="setup">
+<h3>Тоглогчийн тоо</h3>
+<select id="count">
+<option>1</option><option>2</option>
+<option>3</option><option>4</option>
+<option>5</option><option>6</option>
+<option>7</option><option>8</option>
+<option>9</option><option>10</option>
+</select>
+<br>
+<button onclick="start()">Тоглоом эхлүүлэх</button>
+</div>
+
+<div id="game" hidden>
+<h3 id="turn"></h3>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="score"></p>
+</div>
+
+<div id="result" hidden>
+<h2>🏆 Тоглоом дууслаа!</h2>
+<h2 id="winner"></h2>
+<div id="ranking"></div>
+<button onclick="location.reload()">Дахин тоглох</button>
+</div>
+</div>
+
+<script>
+const questions = [
+["Монгол улсын нийслэл?",["Улаанбаатар","Дархан","Эрдэнэт"],0],
+["5 × 8 хэд вэ?",["35","40","45"],1],
+["Дэлхийн хамгийн том далай?",["Атлантын","Энэтхэгийн","Номхон"],2],
+["7 + 9 хэд вэ?",["15","16","17"],1],
+["Нэг жил хэдэн сар вэ?",["10","12","14"],1],
+["Монгол улсын мөнгөн тэмдэгт?",["Юань","Төгрөг","Рубль"],1],
+["12 ÷ 3 хэд вэ?",["3","4","5"],1],
+["Нар аль зүгээс манддаг вэ?",["Баруун","Зүүн","Хойд"],1],
+["3² хэд вэ?",["6","9","12"],1],
+["Долоо хоног хэдэн өдөртэй вэ?",["5","6","7"],2]
+];
+
+let players=[],turn=0,round=0,order=[];
+
+function start(){
+ let n=Number(document.getElementById("count").value);
+ players=Array.from({length:n},(_,i)=>({name:"Тоглогч "+(i+1),score:0}));
+ order=[...questions].sort(()=>Math.random()-.5);
+ document.getElementById("setup").hidden=true;
+ document.getElementById("game").hidden=false;
+ show();
+}
+
+function show(){
+ if(round>=order.length){finish();return;}
+ document.getElementById("turn").textContent=
+ players[turn].name+" - Таны ээлж";
+ document.getElementById("question").textContent=order[round][0];
+ let a=document.getElementById("answers");
+ a.innerHTML="";
+ order[round][1].forEach((v,i)=>{
+ let b=document.createElement("button");
+ b.className="option";
+ b.textContent=v;
+ b.onclick=()=>answer(i);
+ a.appendChild(b);
+ });
+ document.getElementById("score").textContent=
+ players.map(p=>p.name+": "+p.score+" оноо").join(" | ");
+}
+
+function answer(i){
+ if(i===order[round][2]){
+ players[turn].score+=10;
+ alert("Зөв! +10 оноо 🎉");
+ }else{
+ alert("Буруу хариулт!");
+ }
+ turn++;
+ if(turn>=players.length){turn=0;round++;}
+ show();
+}
+
+function finish(){
+ document.getElementById("game").hidden=true;
+ document.getElementById("result").hidden=false;
+ let sorted=[...players].sort((a,b)=>b.score-a.score);
+ document.getElementById("winner").textContent=
+ "🥇 "+sorted[0].name+" яллаа!";
+ document.getElementById("ranking").innerHTML=
+ sorted.map((p,i)=>(i+1)+". "+p.name+" — "+p.score+" оноо").join("<br>");
+}
+</script>
+</body>
+</html>
